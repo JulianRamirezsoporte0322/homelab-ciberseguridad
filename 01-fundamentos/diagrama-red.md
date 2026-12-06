@@ -1,9 +1,14 @@
-# Inventario del homelab
+# 🛡️ Homelab de Ciberseguridad
 
-**Fecha:** 2026-12-06
-**Objetivo:** Documentar todas las VMs, redes y servicios del servidor Proxmox.
+Documentación de mi aprendizaje práctico en **pfSense**, **Windows Server**, **Wazuh** y servicios con **Docker**, como estudiante de Ingeniería de Telecomunicaciones.
 
-## Hardware
+> Cada práctica incluye objetivos, pasos, problemas encontrados y lo que aprendí.
+
+## 🎯 Objetivo
+
+Construir un laboratorio virtual sobre Proxmox: un firewall (pfSense), un dominio (Windows Server), un SIEM (Wazuh) y un conjunto de servicios de monitoreo e inventario en Docker, para practicar defensa y ataque controlado en una red aislada.
+
+## 🖥️ Infraestructura
 
 | Componente | Especificación |
 |---|---|
@@ -13,50 +18,95 @@
 | NVMe | 512 GB (discos de VMs) |
 | HDD | 4 TB (ISOs, backups, datos de Docker) |
 
-## Redes
-
-| Bridge | Segmento | Uso |
+| Red | Segmento | Uso |
 |---|---|---|
-| vmbr0 | 192.168.1.0/24 | Casa: router, PC, Proxmox, WAN de pfSense, Docker host |
+| vmbr0 | 192.168.1.0/24 | Casa y servicios Docker |
 | vmbr1 | 192.168.10.0/24 | Laboratorio aislado detrás de pfSense |
 
-## Máquinas virtuales
+Más detalle en [`01-fundamentos/inventario-homelab.md`](01-fundamentos/inventario-homelab.md) y [`01-fundamentos/diagrama-red.md`](01-fundamentos/diagrama-red.md).
 
-| VM | Rol | RAM | Disco | Red | IP |
-|---|---|---|---|---|---|
-| pfSense | Firewall | 2 GB | 16 GB | vmbr0 + vmbr1 | 192.168.10.1 (LAN) |
-| Windows Server 2022 | AD / DNS / DHCP | 4 GB | 60 GB | vmbr1 | 192.168.10.10 |
-| Wazuh | SIEM | 6 GB | 80 GB | vmbr1 | 192.168.10.20 |
-| Windows 11 | Cliente del dominio | 4 GB | 64 GB | vmbr1 | 192.168.10.100 |
-| Kali Linux | Pruebas de ataque | 4 GB | 40 GB | vmbr1 | 192.168.10.50 |
-| Ubuntu Server | Víctima / laboratorios | 2 GB | 30 GB | vmbr1 | 192.168.10.30 |
-| Docker host | Servicios | 6 GB | 80 GB | vmbr0 | 192.168.1.x (reservada) |
+## 🗺️ Roadmap
 
-## Servicios en Docker (docker-host)
+### 1. Fundamentos
+- [ ] Instalar y configurar Proxmox VE
+- [ ] Crear bridge aislado vmbr1 para el laboratorio
+- [ ] Diseñar el diagrama de red del laboratorio
+- [ ] Documentar direccionamiento IP y segmentos
+- [ ] Documentar inventario de VMs
 
-| Servicio | Función | Puerto |
-|---|---|---|
-| Zabbix | Monitoreo de infraestructura | (por definir) |
-| GLPI | Inventario y mesa de ayuda | (por definir) |
-| Uptime Kuma | Monitoreo de disponibilidad | (por definir) |
-| Stirling PDF | Herramientas PDF | (por definir) |
+### 2. pfSense
+- [ ] Instalación con interfaces WAN y LAN
+- [ ] Configurar DHCP y DNS
+- [ ] Reglas básicas de firewall
+- [ ] NAT y port forwarding
+- [ ] VLANs
+- [ ] VPN (OpenVPN / WireGuard)
 
-## Perfiles de uso
+### 3. Windows Server
+- [ ] Instalación de Windows Server 2022 (con drivers VirtIO)
+- [ ] Active Directory y creación de dominio
+- [ ] Usuarios, grupos y unidades organizativas
+- [ ] DNS y DHCP
+- [ ] Políticas de grupo (GPO)
+- [ ] Unir equipos cliente al dominio
 
-| Perfil | VMs encendidas | RAM aprox. |
-|---|---|---|
-| Servicios 24/7 | Docker host | 6 GB |
-| Lab AD + Wazuh | pfSense, Win Server, Wazuh, Win11 | 16 GB |
-| Lab ataque/defensa | pfSense, Wazuh, Kali, Ubuntu, Win11 | 18 GB |
+### 4. Wazuh
+- [ ] Instalar servidor Wazuh (all-in-one)
+- [ ] Desplegar agente en Windows Server
+- [ ] Desplegar agente en cliente Windows
+- [ ] Revisar y entender alertas
+- [ ] Reglas personalizadas
+- [ ] Recibir logs de pfSense por syslog
 
-## Reglas del laboratorio
-- Las máquinas de ataque y vulnerables solo van en vmbr1.
-- Snapshot antes de cada práctica importante.
-- No exponer ningún servicio a internet.
-- No subir contraseñas ni claves al repositorio.
+### 5. Integración y pruebas
+- [ ] Simular fuerza bruta contra RDP y verificar alerta
+- [ ] Escaneo con Nmap y detección en Wazuh
+- [ ] Documentar lecciones aprendidas
 
-## Problemas encontrados y soluciones
-- (Aquí iré anotando)
+### 6. Servicios con Docker
+- [ ] VM Ubuntu Server con Docker y Docker Compose
+- [ ] Uptime Kuma
+- [ ] Zabbix
+- [ ] GLPI
+- [ ] Stirling PDF
+- [ ] Zabbix monitoreando pfSense y el laboratorio
 
-## Qué aprendí
-- (Conceptos clave)
+### 7. Laboratorios de ciberseguridad
+- [ ] VM Windows 11 unida al dominio
+- [ ] Ubuntu Server como víctima con agente Wazuh
+- [ ] Kali Linux: escaneo y ataques controlados
+- [ ] Documentar detecciones en Wazuh
+
+## 📁 Estructura del repositorio
+
+| Carpeta | Contenido |
+|---|---|
+| `01-fundamentos/` | Proxmox, redes, diagrama e inventario |
+| `02-pfsense/` | Instalación, reglas, VLANs, VPN |
+| `03-windows-server/` | AD, DNS, DHCP, GPO |
+| `04-wazuh/` | Servidor, agentes, reglas, integración |
+| `05-integracion-pruebas/` | Simulaciones de ataque y detecciones |
+| `06-docker/` | Zabbix, GLPI, Uptime Kuma, Stirling PDF |
+| `07-labs-ciberseguridad/` | Windows 11, Ubuntu víctima, Kali |
+
+## 🧰 Herramientas
+
+- Proxmox VE
+- pfSense CE
+- Windows Server 2022 y Windows 11
+- Wazuh
+- Ubuntu Server y Kali Linux
+- Docker y Docker Compose
+- Zabbix, GLPI, Uptime Kuma, Stirling PDF
+- Git y GitHub
+
+## 🔗 Otros proyectos
+
+- [orquestador-red-multimarca](https://github.com/JulianRamirezsoporte0322/orquestador-red-multimarca)
+
+## 📬 Contacto
+
+GitHub: [@JulianRamirezsoporte0322](https://github.com/JulianRamirezsoporte0322)
+
+---
+*Última actualización: diciembre 2026*
